@@ -18,9 +18,9 @@ The dataset itself is not included in this repository because of its size.
 
 | File | Description |
 |---|---|
-| `mapper.py` | Mapper: skips the header, parses each CSV line (keeping quoted fields together) and emits `Primary Type<TAB>1` |
-| `reducer.py` | Reducer: adds the counts for each Primary Type (also used as the Combiner) |
-| `run_job.sh` | Driver script: submits the Hadoop Streaming job |
+| `mapper.py` | Mapper: reads each line, takes the Primary Type (6th column) and emits `crime_type<TAB>1` (the header is skipped) |
+| `reducer.py` | Reducer: adds the counts for each crime type and prints the totals |
+| `run_job.sh` | The Hadoop Streaming command used to submit the job (the Driver) |
 | `part-00000` | Output of the job: each crime type and its number of incidents |
 
 ## Environment
@@ -38,20 +38,20 @@ cd ~/hadoop_streaming
 hdfs dfs -mkdir -p /user/cloudera/streaming/input
 hdfs dfs -put Crimes_-_2001_to_Present.csv /user/cloudera/streaming/input/
 
-# 2. Give execute permission and test locally on a sample
+# 2. Give execute permission and test locally
 chmod +x mapper.py reducer.py
-head -1000 Crimes_-_2001_to_Present.csv | ./mapper.py | sort | ./reducer.py
+cat Crimes_-_2001_to_Present.csv | python mapper.py | sort | python reducer.py
 
 # 3. Run the job on Hadoop
 ./run_job.sh
 
 # 4. View the result
-hdfs dfs -cat /user/cloudera/streaming/output/part-00000
+hdfs dfs -cat /user/cloudera/streaming_output/part-00000
 ```
 
 ## Results
 
-The job processed all 7,784,664 records in about 10 minutes and found 36 crime types.
+The job processed all 7,784,664 records in about 6 minutes and found 36 crime types.
 The five most frequent were:
 
 | Primary Type | Incidents |
