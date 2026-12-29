@@ -43,7 +43,7 @@ chmod +x mapper.py reducer.py
 cat Crimes_-_2001_to_Present.csv | python mapper.py | sort | python reducer.py
 
 # 3. Run the job on Hadoop
-./run_job.sh
+bash run_job.sh
 
 # 4. View the result
 hdfs dfs -cat /user/cloudera/streaming_output/part-00000
